@@ -6,7 +6,7 @@ A phone-first shopping list that compares the stores you pick and shows which on
 - **Compare:** finds the cheapest store, or a split between stores, counting sales tax, membership fees, and driving or delivery cost.
 - **In store:** tick items off by aisle, with a running estimate of what you'll pay at checkout.
 
-It is one file, `index.html`, with no build step. Netlify can serve it straight from the repository root.
+It is one page, `index.html`, plus its logo and phone icons (`logo.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`) and `manifest.webmanifest`, which lets you add it to your phone's home screen. There is no build step. Netlify can serve it straight from the repository root.
 
 ## Where the numbers come from
 
