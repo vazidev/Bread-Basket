@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Best Basket</title>
+<meta name="claude:search" content="A phone-first shopping list that compares the stores you pick and works out which one gives the lowest total at checkout, including sales tax, membership fees, driving cost and delivery fees. Edit the list and prices, then switch to in-store mode to tick items off aisle by aisle while the expected checkout amount updates. A grocery price comparison and shopping trip planner, like a basket calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--soft:light-dark(#4b5e75,#9fb3c8);
+--sky:light-dark(#4fb3e8,#1d5f8a);--skyink:light-dark(#0b2238,#f2f8ff);--band:light-dark(#e9f5fc,#102236);
+--line:light-dark(#d6e3ee,#24384f);--card:light-dark(#f6fafd,#11233a);--acc:#ff7a1a;--accink:#3a1a00;
+--good:light-dark(#0f7a43,#5fd39a);--warn:light-dark(#a24b00,#ffb36b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
+h2{font-size:22px;margin:22px 0 10px}h3{font-size:17px}
+p{margin:6px 0}a{color:inherit}
+.scroll{overflow-x:auto}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header{background:var(--sky);color:var(--skyink);padding:16px 0 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top h1{font-size:24px}
+.pill{font-size:13px;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--skyink) 12%,transparent)}
+.hero{padding:14px 0 16px}
+.hero .lab{font-size:14px;opacity:.85}
+.hero .big{font:700 44px/1.05 Outfit,sans-serif;margin:2px 0}
+.hero .sub{font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}
+nav button{flex:1 0 auto;background:transparent;border:0;color:var(--skyink);font:600 15px Inter,sans-serif;padding:12px 12px;min-height:44px;border-radius:12px 12px 0 0;cursor:pointer}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
+main{padding:6px 0 90px}
+button,.btn{font:600 15px Inter,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:44px;padding:8px 14px;cursor:pointer}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.ghost{background:transparent}
+.danger{color:#c62828}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 10px;width:100%}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
+label{font-size:14px;color:var(--soft);display:block}
+label>input,label>select{margin-top:4px;color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.note{font-size:14px;color:var(--soft)}
+.banner{background:var(--band);border-left:4px solid var(--acc);border-radius:10px;padding:10px 12px;margin:12px 0;font-size:14px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:8px;margin:14px 0 4px}
+.add .more{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
+ul{list-style:none;margin:0;padding:0}
+.item{border-bottom:1px solid var(--line);padding:10px 0}
+.item summary{list-style:none;display:flex;gap:10px;align-items:center;cursor:pointer;min-height:44px}
+.item summary::-webkit-details-marker{display:none}
+.item .nm{font-weight:600;flex:1}
+.item .meta{font-size:13px;color:var(--soft)}
+.price{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.chip{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--band);color:var(--soft);white-space:nowrap}
+.edit{padding:10px 0 4px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td input{min-width:70px}
+.bars li{margin:10px 0}
+.bar{height:14px;border-radius:7px;background:var(--sky);margin-top:4px}
+.bar.best{background:var(--acc)}
+.bars .lab{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.best-card{background:var(--band);border:2px solid var(--acc);border-radius:16px;padding:16px;margin:14px 0}
+.best-card .big{font:700 34px/1.05 Outfit,sans-serif}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:15px}
+.kv div:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+.kv .tot{font-weight:700;border-top:1px solid var(--line);padding-top:4px}
+.shop-head{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.prog{height:10px;border-radius:5px;background:var(--band);overflow:hidden;margin:8px 0}
+.prog div{height:100%;background:var(--acc)}
+.dept{font:600 14px Outfit,sans-serif;color:var(--soft);margin:16px 0 4px;display:flex;justify-content:space-between}
+.srow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.srow .tick{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:20px;padding:0}
+.srow.done .tick{background:var(--good);border-color:var(--good);color:#fff}
+.srow.done .nm{text-decoration:line-through;color:var(--soft)}
+.srow .acts{display:flex;gap:6px}
+.srow .acts button{min-height:40px;padding:4px 10px;font-size:14px}
+.mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;grid-column:2/-1}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:20;max-width:92vw}
+.toast button{min-height:36px;background:transparent;color:var(--bg);border-color:currentColor}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:end center;z-index:30}
+.modal>div{background:var(--bg);width:min(560px,100%);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.good{color:var(--good)}.warn{color:var(--warn)}
+@media(prefers-reduced-motion:no-preference){.bar,.prog div{transition:width .3s}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top"><h1>Best Basket</h1><span class="pill" id="sync">On this device</span></div>
+    <div class="hero" id="hero"><div class="lab">Expected at checkout</div><div class="big">…</div><div class="sub">Working it out</div></div>
+    <nav id="tabs">
+      <button data-tab="list">List</button>
+      <button data-tab="compare">Compare</button>
+      <button data-tab="shop">In store</button>
+      <button data-tab="stores">Stores</button>
+      <button data-tab="settings">Settings</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main"><p>Loading your list…</p></main>
+<div id="toast" class="toast" hidden></div>
+<div id="modal" class="modal" hidden></div>
+
+<script>
+{
+/* ---------- reference data ---------- */
+const CATS=[
+ {k:'produce',n:'Produce',d:'Produce',food:1},
+ {k:'bakery',n:'Bakery and bread',d:'Bakery',food:1},
+ {k:'deli',n:'Deli (cold)',d:'Deli',food:1},
+ {k:'hot',n:'Hot prepared food',d:'Deli',food:0},
+ {k:'meat',n:'Meat and seafood',d:'Meat and seafood',food:1},
+ {k:'pantry',n:'Pantry and canned',d:'Center aisles',food:1},
+ {k:'snacks',n:'Snacks and cereal',d:'Center aisles',food:1},
+ {k:'drinks',n:'Drinks, not fizzy',d:'Drinks',food:1},
+ {k:'soda',n:'Soda and fizzy water',d:'Drinks',food:0},
+ {k:'alcohol',n:'Beer, wine and spirits',d:'Drinks',food:0},
+ {k:'household',n:'Household and cleaning',d:'Household',food:0},
+ {k:'personal',n:'Personal care',d:'Health and beauty',food:0},
+ {k:'medicine',n:'Medicine (over the counter)',d:'Pharmacy',food:0},
+ {k:'baby',n:'Diapers and period products',d:'Baby and health',food:0,diaper:1},
+ {k:'pet',n:'Pet food and supplies',d:'Pet',food:0},
+ {k:'other',n:'Other general goods',d:'General merchandise',food:0},
+ {k:'frozen',n:'Frozen',d:'Frozen',food:1},
+ {k:'dairy',n:'Dairy and eggs',d:'Dairy',food:1}
+];
+/* typical walking order: produce near the door, cold and frozen last */
+const DEPTS=['Produce','Bakery','Deli','Meat and seafood','Center aisles','Drinks','Household','Health and beauty','Pharmacy','Baby and health','Pet','General merchandise','Frozen','Dairy'];
+const UNITS=['each','lb','oz','pack','gal','box','bag'];
+const STATES={
+ CA:{n:'California',rate:7.25,groc:true,diaper:true,link:'https://cdtfa.ca.gov/taxes-and-fees/know-your-rate.htm',lk:'California tax rate lookup (CDTFA)',
+   why:'California base rate is 7.25%, and cities and counties add district taxes. Most grocery food is exempt. Taxed: hot prepared food, soda and fizzy water, alcohol, pet food, over-the-counter medicine, soap and household goods. Diapers and period products are exempt. Source: California Department of Tax and Fee Administration.'},
+ WA:{n:'Washington',rate:6.5,groc:true,diaper:false,link:'https://dor.wa.gov/taxes-rates/retail-sales-tax',lk:'Washington tax rate lookup (Department of Revenue)',
+   why:'Washington state rate is 6.5%, plus a local rate that depends on the city. Food is on the state list of exemptions. Use the Department of Revenue lookup for your exact combined rate.'},
+ OR:{n:'Oregon',rate:0,groc:true,diaper:true,link:'https://www.oregon.gov/dor/programs/businesses/Pages/sales-tax.aspx',lk:'Oregon Department of Revenue',
+   why:'Oregon has no general sales tax, so tax is $0. Bottle deposits still apply.'},
+ XX:{n:'Other state',rate:0,groc:true,diaper:false,link:'',lk:'',why:'Type your combined state and local rate, and tick whether groceries are exempt where you live.'}
+};
+const IRS_RATE=0.76; /* IRS business rate from July 1, 2026 */
+const IRS_LINK='https://www.irs.gov/tax-professionals/standard-mileage-rates';
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const money=n=>(n<0?'−':'')+'$'+Math.abs(n).toFixed(2);
+const r2=n=>Math.round(n*100)/100;
+const uid=()=>Math.random().toString(36).slice(2,9);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+const cat=k=>CATS.find(c=>c.k===k)||CATS[CATS.length-3];
+const natural=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:'base'});
+
+/* ---------- state ---------- */
+const LS='bestbasket.v1';
+let S; /* {settings, stores:{}, items:{}, del:[], lastSync, sample, touched} */
+function sample(){
+  const t=today(),A='s'+uid(),B='s'+uid(),C='s'+uid();
+  const stores={
+    [A]:{id:A,name:'Warehouse club',miles:18,mins:35,mode:'drive',dfee:0,tip:0,fees:0,rate:'',mem:'member',mfee:65,trips:24,disc:0,req:true,o:1,u:1},
+    [B]:{id:B,name:'Supercenter',miles:8,mins:20,mode:'drive',dfee:0,tip:0,fees:0,rate:'',mem:'none',mfee:98,trips:52,disc:0,req:false,o:2,u:1},
+    [C]:{id:C,name:'Neighborhood grocery',miles:3,mins:10,mode:'drive',dfee:0,tip:0,fees:0.3,rate:'',mem:'none',mfee:0,trips:52,disc:0,req:false,o:3,u:1}
+  };
+  const P=(a,b,c,aisA,aisB,aisC)=>{const o={};if(a!=null)o[A]={p:a,d:t,a:aisA||''};if(b!=null)o[B]={p:b,d:t,a:aisB||''};if(c!=null)o[C]={p:c,d:t,a:aisC||''};return o};
+  const list=[
+    ['Bananas',2,'lb','produce',.49,.52,.69,'','',''],
+    ['Eggs, dozen',1,'each','dairy',3.10,3.48,4.29,'','',''],
+    ['Milk, 1 gallon',1,'gal','dairy',3.49,3.72,4.59,'','',''],
+    ['Bread, whole wheat',1,'each','bakery',3.99,2.98,3.79,'','',''],
+    ['Chicken thighs',3,'lb','meat',2.49,2.97,3.99,'','',''],
+    ['Rice, 5 lb bag',1,'bag','pantry',null,5.48,6.99,'','8',''],
+    ['Sparkling water, 12 pack',1,'pack','soda',4.99,5.48,6.49,'','',''],
+    ['Dish soap',1,'each','household',null,3.97,4.79,'','14',''],
+    ['Paper towels, 6 roll',1,'pack','household',null,8.97,10.49,'','14','']
+  ];
+  const items={};list.forEach((r,i)=>{const id='i'+uid();items[id]={id,name:r[0],qty:r[1],unit:r[2],cat:r[3],tax:'auto',dep:r[3]==='soda'?0.6:0,note:'',done:false,skip:false,o:i,prices:P(r[4],r[5],r[6],r[7],r[8],r[9]),u:1}});
+  return {settings:{st:'CA',rate:7.25,groc:true,diaper:true,cmode:'gas',gas:4.6,mpg:28,irs:IRS_RATE,hour:0,shopStore:'',u:1},stores,items,del:[],lastSync:0,sample:true,touched:false};
+}
+function load(){try{const j=localStorage.getItem(LS);if(j)return JSON.parse(j)}catch(e){}return null}
+function persistLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+S=window.claude?.hot?.data?.S||load()||sample();
+window.claude?.hot?.snapshot?.(()=>({S}));
+
+/* ---------- maths ---------- */
+const st=()=>S.settings;
+const cpm=()=>st().cmode==='irs'?num(st().irs):(num(st().mpg)>0?num(st().gas)/num(st().mpg):0);
+const rateOf=s=>s.rate!==''&&s.rate!=null?num(s.rate):num(st().rate);
+const disc=s=>s.mem!=='none'?num(s.disc)/100:0;
+function taxed(it){
+  if(it.tax==='yes')return true;if(it.tax==='no')return false;
+  const c=cat(it.cat);
+  if(c.food&&st().groc)return false;
+  if(c.diaper&&st().diaper)return false;
+  return true;
+}
+const items=()=>Object.values(S.items).sort((a,b)=>a.o-b.o);
+const stores=()=>Object.values(S.stores).sort((a,b)=>a.o-b.o);
+const usable=s=>!(s.req&&s.mem==='none');
+function line(it,s){
+  const pr=it.prices?.[s.id];if(!pr||pr.p===''||pr.p==null)return null;
+  const base=num(pr.p)*num(it.qty)*(1-disc(s));
+  const dep=num(it.dep)*num(it.qty);
+  const tx=taxed(it)?(base+dep)*rateOf(s)/100:0;
+  return {base,dep,tx,total:base+dep+tx};
+}
+function trip(s,sub){
+  let travel=0,time=0;
+  if(s.mode==='delivery')travel=num(s.dfee)+sub*num(s.tip)/100;
+  else {travel=num(s.miles)*cpm();time=num(s.mins)/60*num(st().hour)}
+  const mem=s.mem==='join'?num(s.mfee)/Math.max(1,num(s.trips)):0;
+  return {travel,time,mem,fees:num(s.fees)};
+}
+function storeTotal(s,list){
+  let base=0,dep=0,tx=0,missing=[],oldest='';
+  for(const it of list){const l=line(it,s);if(!l){missing.push(it);continue}
+    base+=l.base;dep+=l.dep;tx+=l.tx;const d=it.prices[s.id].d;if(d&&(!oldest||d<oldest))oldest=d}
+  tx=r2(tx);const t=trip(s,base);
+  const checkout=r2(base+dep+tx+t.fees);
+  return {s,base,dep,tx,fees:t.fees,checkout,travel:t.travel,time:t.time,mem:t.mem,total:checkout+t.travel+t.time+t.mem,missing,oldest};
+}
+function bestPlan(list){
+  const ss=stores().filter(usable).slice(0,10);let best=null;
+  for(let m=1;m<(1<<ss.length);m++){
+    const sub=ss.filter((_,i)=>m>>i&1);
+    const pick={};let miss=0;
+    for(const it of list){let bs=null,bv=Infinity;for(const s of sub){const l=line(it,s);if(l&&l.total<bv){bv=l.total;bs=s}}if(bs)pick[it.id]=bs.id;else miss++}
+    const used=sub.filter(s=>Object.values(pick).includes(s.id));
+    if(used.length!==sub.length)continue;
+    const parts=used.map(s=>storeTotal(s,list.filter(it=>pick[it.id]===s.id)));
+    const total=parts.reduce((a,p)=>a+p.total,0),checkout=parts.reduce((a,p)=>a+p.checkout,0);
+    const c={used,pick,parts,total,checkout,miss};
+    if(!best||c.miss<best.miss||(c.miss===best.miss&&c.total<best.total-0.005))best=c;
+  }
+  return best;
+}
+
+/* ---------- sync with the person's private store ---------- */
+let db=null,col=null,live=false,dirty=new Set(),busy=new Set(),ftimer=null,needRender=false;
+const setSync=t=>{$('#sync').textContent=t};
+function keyBody(k){
+  if(k==='settings')return S.settings;
+  if(k[0]==='s')return S.stores[k.slice(2)]||null;
+  if(k[0]==='i')return S.items[k.slice(2)]||null;
+}
+function touch(key,obj){if(obj)obj.u=Date.now();S.touched=true;
+  if(S.sample){S.sample=false;if(live){dirty.add('settings');Object.keys(S.stores).forEach(id=>dirty.add(kS(id)));Object.keys(S.items).forEach(id=>dirty.add(kI(id)))}}
+  persistLocal();if(live){dirty.add(key);clearTimeout(ftimer);ftimer=setTimeout(flush,700);setSync('Saving…')}}
+const kS=id=>'s_'+id,kI=id=>'i_'+id;
+async function flush(){
+  if(!live)return;
+  for(const k of [...dirty]){
+    if(busy.has(k))continue;dirty.delete(k);busy.add(k);
+    const body=keyBody(k);
+    try{ if(body)await col.doc(k).set(JSON.parse(JSON.stringify(body))); else await col.doc(k).delete();
+         S.del=S.del.filter(x=>x!==k) }
+    catch(e){ dirty.add(k); setSync(e?.code==='quota_exceeded'?'Storage full':'Saved on this device only'); }
+    busy.delete(k);
+  }
+  S.lastSync=Date.now();persistLocal();
+  if(dirty.size){clearTimeout(ftimer);ftimer=setTimeout(flush,1500)}else setSync('Saved to your account');
+}
+function applyRemote(docs,first){
+  let changed=false;const seen=new Set();
+  for(const d of docs){
+    const k=d.id,b=d.data();seen.add(k);if(!b||dirty.has(k)||busy.has(k))continue;
+    if(S.del.includes(k))continue;
+    if(k==='settings'){if(!S.settings.u||b.u>S.settings.u||S.sample){S.settings={...b};changed=true}else if(b.u<S.settings.u)dirty.add(k);continue}
+    const bag=k[0]==='s'?S.stores:k[0]==='i'?S.items:null;if(!bag)continue;const id=k.slice(2);
+    const loc=bag[id];
+    if(!loc||S.sample||num(b.u)>num(loc.u)){bag[id]=structuredClone(b);changed=true}
+    else if(num(loc.u)>num(b.u))dirty.add(k);
+  }
+  if(first){
+    if(S.sample&&!S.touched&&docs.length){ /* account already has data: drop the local sample */
+      for(const id of Object.keys(S.stores))if(!seen.has(kS(id))){delete S.stores[id];changed=true}
+      for(const id of Object.keys(S.items))if(!seen.has(kI(id))){delete S.items[id];changed=true}
+    } else if(!(S.sample&&!S.touched)){
+      for(const [id,o] of Object.entries(S.stores))if(!seen.has(kS(id))){ if(num(o.u)>num(S.lastSync)||!S.lastSync)dirty.add(kS(id)); else {delete S.stores[id];changed=true} }
+      for(const [id,o] of Object.entries(S.items))if(!seen.has(kI(id))){ if(num(o.u)>num(S.lastSync)||!S.lastSync)dirty.add(kI(id)); else {delete S.items[id];changed=true} }
+      if(!seen.has('settings'))dirty.add('settings');
+    }
+    S.del.forEach(k=>dirty.add(k));
+    if(docs.length)S.sample=false;
+  }
+  persistLocal();
+  if(changed){const f=document.activeElement;if(f&&/INPUT|SELECT|TEXTAREA/.test(f.tagName))needRender=true;else render()}
+  if(dirty.size){clearTimeout(ftimer);ftimer=setTimeout(flush,300)}else if(live)setSync('Saved to your account');
+}
+async function connect(){
+  try{
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    const id=u?await u.id():null;
+    if(!d||!id){setSync('Saved on this device only');return}
+    db=d;col=db.collection('data/users/'+id);
+    let first=true;const tm=setTimeout(()=>{if(first)setSync('Offline: using this device’s copy')},10000);
+    col.onSnapshot(snap=>{
+      if(snap.metadata.fromCache&&first)return;
+      if(first){clearTimeout(tm);live=true;applyRemote(snap.docs,true);first=false;return}
+      if(snap.metadata.hasPendingWrites)return;
+      const ch=snap.docChanges();
+      applyRemote(ch.filter(c=>c.type!=='removed').map(c=>c.doc),false);
+      let gone=false;
+      for(const c of ch)if(c.type==='removed'){const k=c.doc.id;if(dirty.has(k)||busy.has(k))continue;
+        if(k[0]==='s'&&S.stores[k.slice(2)]){delete S.stores[k.slice(2)];gone=true}
+        if(k[0]==='i'&&S.items[k.slice(2)]){delete S.items[k.slice(2)];gone=true}}
+      if(gone){persistLocal();render()}
+    },e=>{clearTimeout(tm);setSync('Saved on this device only')});
+  }catch(e){setSync('Saved on this device only')}
+}
+document.addEventListener('focusout',()=>{if(needRender){setTimeout(()=>{const f=document.activeElement;if(!(f&&/INPUT|SELECT|TEXTAREA/.test(f.tagName))){needRender=false;render()}},50)}});
+
+/* ---------- UI ---------- */
+let tab=(location.hash||'#list').slice(1);if(!['list','compare','shop','stores','settings'].includes(tab))tab='list';
+let openItem=null,onlyHere=true;
+function toast(msg,undo){
+  const t=$('#toast');t.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button id="undo">Undo</button>':'');t.hidden=false;
+  if(undo)$('#undo').onclick=()=>{undo();t.hidden=true};
+  clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,5000);
+}
+function hero(){
+  const list=items(),plan=bestPlan(list),h=$('#hero');
+  if(!list.length){h.innerHTML='<div class="lab">Your list is empty</div><div class="big">$0.00</div><div class="sub">Add items on the List tab</div>';return}
+  if(!plan){h.innerHTML='<div class="lab">Expected at checkout</div><div class="big">—</div><div class="sub">Add a store and some prices to compare</div>';return}
+  const names=plan.used.map(s=>s.name).join(' + ');
+  h.innerHTML='<div class="lab">Best plan: '+esc(names)+'</div><div class="big">'+money(plan.checkout)+'</div><div class="sub">expected at checkout, with tax'+(plan.miss?' · <b>'+plan.miss+' item'+(plan.miss>1?'s':'')+' not priced yet</b>':'')+' · '+money(plan.total)+' with driving and fees</div>';
+}
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
+  hero();
+  const m=$('#main');
+  m.innerHTML=({list:vList,compare:vCompare,shop:vShop,stores:vStores,settings:vSettings}[tab])();
+}
+const opt=(v,cur,label)=>'<option value="'+esc(v)+'"'+(String(v)===String(cur)?' selected':'')+'>'+esc(label??v)+'</option>';
+
+function cheapest(it){
+  let b=null;for(const s of stores().filter(usable)){const l=line(it,s);if(l&&(!b||l.total<b.l.total))b={s,l}}return b;
+}
+function vList(){
+  const list=items();
+  let h=S.sample&&!S.touched?'<div class="banner">These stores and prices are <b>sample numbers</b> to show how it works. Rename the stores on the Stores tab and type the prices you see. <button class="ghost" data-act="fresh" style="margin-top:6px">Start with an empty list</button></div>':'';
+  h+='<form id="addf" class="add"><input id="an" placeholder="Add an item, like oat milk" autocomplete="off" aria-label="Item name"><button class="pri" type="submit">Add</button>'+
+     '<div class="more"><input id="aq" type="number" inputmode="decimal" min="0" step="any" value="1" aria-label="Quantity"><select id="au" aria-label="Unit">'+UNITS.map(u=>opt(u,'each')).join('')+'</select><select id="ac" aria-label="Category">'+CATS.map(c=>opt(c.k,'pantry',c.n)).join('')+'</select></div></form>';
+  const pend=list.filter(i=>!i.done).length;
+  h+='<p class="note">'+list.length+' items · '+pend+' still to get. Tap an item to edit its prices and aisle at each store.</p><ul>';
+  for(const it of list){
+    const c=cheapest(it);
+    h+='<li class="item"><details data-id="'+it.id+'"'+(openItem===it.id?' open':'')+'><summary><span class="nm">'+esc(it.name)+'<br><span class="meta">'+esc(num(it.qty)+' '+it.unit)+' · '+esc(cat(it.cat).n)+(taxed(it)?' · taxed':'')+'</span></span>'+
+      (c?'<span style="text-align:right"><span class="price">'+money(c.l.total)+'</span><br><span class="meta">'+esc(c.s.name)+'</span></span>':'<span class="chip">no price yet</span>')+'</summary>'+itemEdit(it)+'</details></li>';
+  }
+  h+='</ul>';
+  if(list.length)h+='<div class="row" style="margin-top:14px"><button data-act="copylist">Copy list as text</button><button class="ghost danger" data-act="cleardone">Remove items marked bought</button></div>';
+  return h;
+}
+function itemEdit(it){
+  let h='<div class="edit"><div class="grid">'+
+   '<label>Name<input data-f="name" data-i="'+it.id+'" value="'+esc(it.name)+'"></label>'+
+   '<label>Quantity<input data-f="qty" data-i="'+it.id+'" type="number" inputmode="decimal" min="0" step="any" value="'+esc(it.qty)+'"></label>'+
+   '<label>Unit<select data-f="unit" data-i="'+it.id+'">'+UNITS.map(u=>opt(u,it.unit)).join('')+'</select></label>'+
+   '<label>Category<select data-f="cat" data-i="'+it.id+'">'+CATS.map(c=>opt(c.k,it.cat,c.n)).join('')+'</select></label>'+
+   '<label>Sales tax<select data-f="tax" data-i="'+it.id+'">'+opt('auto',it.tax,'Automatic ('+(taxed({...it,tax:'auto'})?'taxed':'not taxed')+')')+opt('yes',it.tax,'Always taxed')+opt('no',it.tax,'Never taxed')+'</select></label>'+
+   '<label>Bottle deposit per unit ($)<input data-f="dep" data-i="'+it.id+'" type="number" inputmode="decimal" min="0" step="0.05" value="'+esc(it.dep||0)+'"></label>'+
+   '</div><h3 style="margin-top:14px">Price per '+esc(it.unit)+' at each store</h3>'+
+   '<table class="stack"><thead><tr><th>Store</th><th>Price</th><th>Aisle</th><th>Checked</th></tr></thead><tbody>';
+  for(const s of stores()){const p=it.prices?.[s.id]||{};
+    h+='<tr><td>'+esc(s.name)+'</td><td><input data-p="p" data-i="'+it.id+'" data-s="'+s.id+'" type="number" inputmode="decimal" min="0" step="0.01" placeholder="price" value="'+esc(p.p??'')+'" aria-label="Price at '+esc(s.name)+'"></td><td><input data-p="a" data-i="'+it.id+'" data-s="'+s.id+'" placeholder="e.g. 7" value="'+esc(p.a||'')+'" aria-label="Aisle at '+esc(s.name)+'"></td><td class="note">'+(p.d?esc(fmtDate(p.d)):'')+'</td></tr>'}
+  h+='</tbody></table><div class="row" style="margin-top:10px"><button class="ghost danger" data-act="delitem" data-i="'+it.id+'">Delete item</button></div></div>';
+  return h;
+}
+function vCompare(){
+  const list=items(),ss=stores();
+  if(!ss.length)return '<p>Add a store on the Stores tab to compare.</p>';
+  const plan=bestPlan(list);
+  const tots=ss.map(s=>storeTotal(s,list));
+  const full=tots.filter(t=>!t.missing.length&&usable(t.s)).sort((a,b)=>a.total-b.total);
+  let h='';
+  if(plan){
+    h+='<div class="best-card"><div class="note">Best value for this list</div><h2 style="margin:4px 0">'+esc(plan.used.map(s=>s.name).join(' + '))+'</h2><div class="big">'+money(plan.checkout)+'</div><div class="note">expected at checkout with tax · '+money(plan.total)+' counting driving, fees'+(num(st().hour)?', your time':'')+' and membership</div>';
+    if(full.length&&plan.used.length>1){const sv=full[0].total-plan.total;h+='<p>Splitting saves <b>'+money(sv)+'</b> over shopping only at '+esc(full[0].s.name)+', after the extra trip.</p>'}
+    else if(full.length>1&&plan.used.length===1){h+='<p>That is <b>'+money(full[1].total-full[0].total)+'</b> less than the next best, '+esc(full[1].s.name)+'.</p>'}
+    if(plan.miss)h+='<p class="warn">'+plan.miss+' item'+(plan.miss>1?'s have':' has')+' no price at any store, so the totals leave '+(plan.miss>1?'them':'it')+' out.</p>';
+    if(plan.used.length>1){h+='<div class="kv" style="margin-top:8px">';for(const p of plan.parts)h+='<div>'+esc(p.s.name)+' ('+list.filter(i=>plan.pick[i.id]===p.s.id).length+' items)</div><div>'+money(p.checkout)+'</div>';h+='</div>'}
+    h+='</div>';
+  }
+  const max=Math.max(...tots.map(t=>t.total),1);
+  h+='<h2>One store for everything</h2><ul class="bars">';
+  for(const t of [...tots].sort((a,b)=>(a.missing.length-b.missing.length)||(a.total-b.total))){
+    const isBest=full[0]&&full[0].s.id===t.s.id;
+    h+='<li><div class="lab"><span><b>'+esc(t.s.name)+'</b>'+(t.missing.length?' <span class="warn">· missing '+t.missing.length+'</span>':'')+(!usable(t.s)?' <span class="warn">· needs membership</span>':'')+'</span><span class="price">'+money(t.total)+'</span></div><div class="bar'+(isBest?' best':'')+'" style="width:'+Math.max(4,t.total/max*100)+'%"></div>'+
+      '<details><summary class="note" style="cursor:pointer;padding:6px 0">Breakdown</summary><div class="kv">'+
+      '<div>Items'+(disc(t.s)?' after '+num(t.s.disc)+'% member discount':'')+'</div><div>'+money(t.base)+'</div>'+
+      (t.dep?'<div>Bottle deposits</div><div>'+money(t.dep)+'</div>':'')+
+      '<div>Sales tax at '+rateOf(t.s)+'%</div><div>'+money(t.tx)+'</div>'+
+      (t.fees?'<div>Bag and other fees</div><div>'+money(t.fees)+'</div>':'')+
+      '<div class="tot">At checkout</div><div class="tot">'+money(t.checkout)+'</div>'+
+      '<div>'+(t.s.mode==='delivery'?'Delivery fee and tip':'Driving '+num(t.s.miles)+' mi round trip')+'</div><div>'+money(t.travel)+'</div>'+
+      (t.time?'<div>Your time</div><div>'+money(t.time)+'</div>':'')+
+      (t.mem?'<div>Membership share per trip</div><div>'+money(t.mem)+'</div>':'')+
+      (t.s.mem==='member'&&num(t.s.mfee)?'<div class="note">Membership already paid ('+money(num(t.s.mfee))+' a year)</div><div class="note">$0.00</div>':'')+
+      '<div class="tot">Real cost of the trip</div><div class="tot">'+money(t.total)+'</div></div>'+
+      (t.missing.length?'<p class="note">No price yet for: '+esc(t.missing.map(i=>i.name).join(', '))+'</p>':'')+
+      (t.oldest?'<p class="note">Oldest price checked '+esc(fmtDate(t.oldest))+'</p>':'')+'</details></li>';
+  }
+  h+='</ul><h2>Price grid</h2><p class="note">Type the shelf price per unit. Leave blank if the store doesn’t carry it. Today’s date is saved with each price.</p><div class="scroll"><table><thead><tr><th>Item</th>'+ss.map(s=>'<th>'+esc(s.name)+'</th>').join('')+'</tr></thead><tbody>';
+  for(const it of list){
+    const c=cheapest(it);
+    h+='<tr><td>'+esc(it.name)+'<div class="note">per '+esc(it.unit)+'</div></td>'+ss.map(s=>{const p=it.prices?.[s.id]||{};const win=plan&&plan.pick[it.id]===s.id;return '<td><input data-p="p" data-i="'+it.id+'" data-s="'+s.id+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+esc(p.p??'')+'" aria-label="'+esc(it.name)+' at '+esc(s.name)+'" style="'+(win?'border-color:var(--acc);border-width:2px':'')+'"></td>'}).join('')+'</tr>';
+  }
+  h+='</tbody></table></div><p class="note">An orange box marks where the best plan buys that item.</p>';
+  h+=aboutNumbers();
+  return h;
+}
+function aboutNumbers(){
+  const sd=STATES[st().st]||STATES.XX;
+  return '<details class="card"><summary style="cursor:pointer"><b>Where these numbers come from</b></summary>'+
+  '<p><b>Prices</b> are the ones you type, with the date you typed them. No free public source gives live shelf prices for every store, so the app never guesses them.</p>'+
+  '<p><b>Sales tax</b> uses your rate in Settings ('+num(st().rate)+'%) and '+esc(sd.n)+' rules for groceries. '+esc(sd.why)+'</p>'+
+  '<p><b>Driving</b> costs '+money(cpm())+' a mile ('+(st().cmode==='irs'?'IRS business rate, which includes wear and depreciation':'your gas price ÷ miles per gallon')+').</p>'+
+  '<p><b>Not counted:</b> coupons, weighed items that come out heavier, and price changes since you checked. Treat the total as a close estimate.</p></details>';
+}
+function shopStore(){let id=st().shopStore;if(!S.stores[id]){const p=bestPlan(items());id=p?.used[0]?.id||stores()[0]?.id||''}return S.stores[id]}
+function deptOf(it,s){const a=it.prices?.[s.id]?.a;return a?{key:'A'+a,label:'Aisle '+a,ord:0,a}:{key:'D'+cat(it.cat).d,label:cat(it.cat).d,ord:1+DEPTS.indexOf(cat(it.cat).d)}}
+function vShop(){
+  const s=shopStore();if(!s)return '<p>Add a store first.</p>';
+  const list=items(),plan=bestPlan(list);
+  const here=list.filter(it=>!it.skip);
+  const planned=plan&&plan.used.length>1?new Set(list.filter(i=>plan.pick[i.id]===s.id).map(i=>i.id)):null;
+  const elsewhere=planned&&onlyHere?here.filter(i=>!i.done&&!planned.has(i.id)):[];
+  const pend=here.filter(i=>!i.done&&!elsewhere.includes(i)),done=here.filter(i=>i.done);
+  const cart=storeTotal(s,done),left=storeTotal(s,pend);
+  let h='<div class="shop-head"><label>Shopping at<select data-set="shopStore">'+stores().map(x=>opt(x.id,s.id,x.name)).join('')+'</select></label>'+
+   '<div class="prog" aria-hidden="true"><div style="width:'+(here.length?done.length/here.length*100:0)+'%"></div></div>'+
+   '<div class="row" style="justify-content:space-between"><span><b>'+done.length+'</b> of '+here.length+' in the cart</span><span>Cart so far <b class="price">'+money(cart.checkout)+'</b></span></div>'+
+   '<div class="note">Expect about <b>'+money(r2(cart.checkout+left.checkout))+'</b> at checkout with tax'+(left.missing.length?' (plus '+left.missing.length+' unpriced)':'')+'</div></div>';
+  if(planned)h+='<div class="banner">The best plan splits your list between '+plan.used.length+' stores.<label class="row" style="color:var(--ink);gap:10px;margin-top:6px"><input type="checkbox" data-act="onlyhere"'+(onlyHere?' checked':'')+'> Show only what’s cheapest at '+esc(s.name)+'</label>'+(elsewhere.length?'<span class="note">'+elsewhere.length+' other item'+(elsewhere.length>1?'s are':' is')+' planned for your other stop.</span>':'')+'</div>';
+  const groups={};for(const it of pend){const g=deptOf(it,s);(groups[g.key]||(groups[g.key]={...g,items:[]})).items.push(it)}
+  const gs=Object.values(groups).sort((a,b)=>a.ord-b.ord||(a.ord===0?natural(a.a,b.a):0));
+  if(!pend.length)h+='<p class="good" style="font-size:18px;margin-top:18px"><b>Everything is in the cart.</b></p>';
+  for(const g of gs){h+='<div class="dept"><span>'+esc(g.label)+'</span><span>'+g.items.length+'</span></div>';for(const it of g.items)h+=srow(it,s,planned)}
+  if(gs.some(g=>g.ord>0))h+='<p class="note">Items without an aisle are grouped by the usual store layout: produce near the door, cold and frozen last. Type the aisle once and it’s remembered for this store.</p>';
+  if(done.length){h+='<div class="dept"><span>In the cart</span><span>'+done.length+'</span></div>';for(const it of done)h+=srow(it,s,planned)}
+  const sk=list.filter(i=>i.skip);
+  if(sk.length){h+='<div class="dept"><span>Not getting here</span><span>'+sk.length+'</span></div>';for(const it of sk)h+='<div class="srow"><span></span><span class="nm">'+esc(it.name)+'</span><button data-act="unskip" data-i="'+it.id+'">Put back</button></div>'}
+  h+='<div class="row" style="margin-top:18px"><button class="pri" data-act="finish">Finish trip</button></div>';
+  return h;
+}
+function srow(it,s,planned){
+  const p=it.prices?.[s.id],l=line(it,s);
+  return '<div class="srow'+(it.done?' done':'')+'"><button class="tick" data-act="tick" data-i="'+it.id+'" aria-label="'+(it.done?'Take out of cart: ':'Put in cart: ')+esc(it.name)+'">'+(it.done?'✓':'')+'</button>'+
+   '<div><div class="nm">'+esc(it.name)+'</div><div class="meta note">'+esc(num(it.qty)+' '+it.unit)+(p&&p.p!==''&&p.p!=null?' · '+money(num(p.p))+' per '+esc(it.unit):' · no price here')+(planned&&planned.has(it.id)?' · <b>planned here</b>':'')+'</div></div>'+
+   '<div style="text-align:right"><div class="price">'+(l?money(l.total):'—')+'</div>'+(it.done?'':'<div class="acts"><button data-act="fix" data-i="'+it.id+'">Edit</button><button data-act="skip" data-i="'+it.id+'">Not here</button></div>')+'</div></div>';
+}
+function vStores(){
+  let h='<p class="note">Add up to 10 stores near you. Distance is the round trip from home in miles.</p>';
+  for(const s of stores()){
+    const f=(k,l,type,extra)=>'<label>'+l+'<input data-sf="'+k+'" data-s="'+s.id+'" '+(type?'type="number" inputmode="decimal" step="any" min="0"':'')+' value="'+esc(s[k]??'')+'" '+(extra||'')+'></label>';
+    h+='<div class="card"><div class="grid">'+f('name','Store name')+
+     '<label>How you get there<select data-sf="mode" data-s="'+s.id+'">'+opt('drive',s.mode,'I drive')+opt('delivery',s.mode,'Delivery')+'</select></label>'+
+     (s.mode==='delivery'?f('dfee','Delivery fee ($)',1)+f('tip','Tip (% of items)',1):f('miles','Round trip (miles)',1)+f('mins','Round trip (minutes)',1))+
+     f('fees','Bags and other fees per trip ($)',1)+
+     f('rate','Sales tax here (%)',1,'placeholder="Same as Settings"')+
+     '</div><h3 style="margin-top:14px">Membership or subscription</h3><div class="grid">'+
+     '<label>Status<select data-sf="mem" data-s="'+s.id+'">'+opt('none',s.mem,'Not a member')+opt('member',s.mem,'Member, fee already paid')+opt('join',s.mem,'Count the cost of joining')+'</select></label>'+
+     f('mfee','Yearly fee ($)',1)+f('trips','Trips a year',1)+f('disc','Member discount on items (%)',1)+
+     '<label class="row" style="color:var(--ink);gap:10px;margin-top:22px"><input type="checkbox" data-sf="req" data-s="'+s.id+'"'+(s.req?' checked':'')+'> Members only</label></div>'+
+     '<p class="note">'+(s.mem==='join'?'Adds '+money(num(s.mfee)/Math.max(1,num(s.trips)))+' a trip (yearly fee ÷ trips).':s.mem==='member'?'Already paid, so it doesn’t change which store wins today.':s.req?'This store is left out until you’re a member or count joining.':'')+' If your prices are already member prices, leave the discount at 0.</p>'+
+     '<button class="ghost danger" data-act="delstore" data-s="'+s.id+'">Remove store</button></div>';
+  }
+  h+=stores().length<10?'<button class="pri" data-act="addstore">Add a store</button>':'';
+  return h;
+}
+function vSettings(){
+  const s=st(),sd=STATES[s.st]||STATES.XX;
+  return '<h2>Sales tax</h2><div class="grid"><label>Where you shop<select data-set="st">'+Object.entries(STATES).map(([k,v])=>opt(k,s.st,v.n)).join('')+'</select></label>'+
+   '<label>Combined rate for your city (%)<input data-set="rate" type="number" inputmode="decimal" step="0.001" min="0" value="'+esc(s.rate)+'"></label></div>'+
+   '<p class="note">'+esc(sd.why)+(sd.link?' Find your exact rate: <a href="'+sd.link+'" target="_blank" rel="noopener">'+esc(sd.lk)+'</a>.':'')+'</p>'+
+   '<label class="row" style="color:var(--ink);gap:10px"><input type="checkbox" data-set="groc"'+(s.groc?' checked':'')+'> Grocery food is exempt from sales tax</label>'+
+   '<label class="row" style="color:var(--ink);gap:10px;margin-top:8px"><input type="checkbox" data-set="diaper"'+(s.diaper?' checked':'')+'> Diapers and period products are exempt</label>'+
+   '<p class="note">Any item can be set to always or never taxed on the List tab, if your receipt shows otherwise.</p>'+
+   '<h2>Driving cost</h2><div class="grid"><label>Count driving as<select data-set="cmode">'+opt('gas',s.cmode,'Gas only')+opt('irs',s.cmode,'Full car cost (IRS rate)')+'</select></label>'+
+   (s.cmode==='irs'?'<label>Cost per mile ($)<input data-set="irs" type="number" inputmode="decimal" step="0.005" min="0" value="'+esc(s.irs)+'"></label>':
+    '<label>Gas price ($ a gallon)<input data-set="gas" type="number" inputmode="decimal" step="0.01" min="0" value="'+esc(s.gas)+'"></label><label>Your car’s miles per gallon<input data-set="mpg" type="number" inputmode="decimal" step="0.1" min="0" value="'+esc(s.mpg)+'"></label>')+
+   '</div><p class="note">'+(s.cmode==='irs'?'The IRS business mileage rate is 76 cents a mile from July 1, 2026 (<a href="'+IRS_LINK+'" target="_blank" rel="noopener">IRS standard mileage rates</a>). It counts gas, wear and the car losing value, so it’s the fuller cost.':'Gas only: '+money(cpm())+' a mile. Type the gas price you paid last.')+'</p>'+
+   '<h2>Your time</h2><label>What an hour of your time is worth ($)<input data-set="hour" type="number" inputmode="decimal" step="1" min="0" value="'+esc(s.hour)+'"></label><p class="note">Leave at 0 to ignore time. Set it to make a far store that saves a little money lose to a close one.</p>'+
+   '<h2>Your data</h2><p class="note">Your list is kept in your Claude account, private to you, and a copy stays on this phone so it works with a weak signal in the store.</p>'+
+   '<div class="row"><button data-act="copylist">Copy list as text</button><button class="ghost danger" data-act="fresh">Clear everything</button></div>'+aboutNumbers();
+}
+
+/* ---------- events ---------- */
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.tab;history.replaceState(null,'','#'+tab);render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t&&t!==tab&&['list','compare','shop','stores','settings'].includes(t)){tab=t;render()}});
+const main=$('#main');
+main.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details[data-id]')){if(d.open)openItem=d.dataset.id;else if(openItem===d.dataset.id)openItem=null}},true);
+main.addEventListener('submit',e=>{
+  if(e.target.id!=='addf')return;e.preventDefault();
+  const n=$('#an').value.trim();if(!n)return;
+  const id='i'+uid(),o=Math.max(0,...items().map(i=>i.o))+1;
+  S.items[id]={id,name:n,qty:num($('#aq').value)||1,unit:$('#au').value,cat:$('#ac').value,tax:'auto',dep:0,note:'',done:false,skip:false,o,prices:{}};
+  touch(kI(id),S.items[id]);render();$('#an').focus();toast('Added '+n);
+});
+function onField(e,final){
+  const t=e.target;
+  if(t.dataset.f){const it=S.items[t.dataset.i];if(!it)return;let v=t.value;if(t.dataset.f==='qty'||t.dataset.f==='dep')v=num(v);it[t.dataset.f]=v;touch(kI(it.id),it);if(final)render();return}
+  if(t.dataset.p){const it=S.items[t.dataset.i];if(!it)return;it.prices=it.prices||{};const pr=it.prices[t.dataset.s]||(it.prices[t.dataset.s]={p:null,a:'',d:''});
+    if(t.dataset.p==='p'){pr.p=t.value===''?null:num(t.value);pr.d=today()}else pr.a=t.value.trim();touch(kI(it.id),it);if(final)render();return}
+  if(t.dataset.sf){const s=S.stores[t.dataset.s];if(!s)return;const k=t.dataset.sf;s[k]=t.type==='checkbox'?t.checked:(t.type==='number'?(t.value===''&&k==='rate'?'':num(t.value)):t.value);touch(kS(s.id),s);if(final)render();return}
+  if(t.dataset.set){const k=t.dataset.set,s=st();
+    s[k]=t.type==='checkbox'?t.checked:(t.type==='number'?num(t.value):t.value);
+    if(k==='st'){const p=STATES[t.value];s.rate=p.rate;s.groc=p.groc;s.diaper=p.diaper}
+    touch('settings',s);if(final)render();}
+}
+main.addEventListener('input',e=>{if(e.target.matches('input:not([type=checkbox])'))onField(e,false)});
+main.addEventListener('change',e=>{const t=e.target;const now=t.tagName==='SELECT'||t.type==='checkbox';onField(e,now);if(!now){hero();needRender=true}});
+main.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,it=S.items[b.dataset.i];
+  if(a==='tick'&&it){it.done=!it.done;touch(kI(it.id),it);render()}
+  if(a==='skip'&&it){it.skip=true;touch(kI(it.id),it);render();toast(it.name+' moved to “Not getting here”',()=>{it.skip=false;touch(kI(it.id),it);render()})}
+  if(a==='unskip'&&it){it.skip=false;touch(kI(it.id),it);render()}
+  if(a==='fix'&&it)fixDialog(it);
+  if(a==='delitem'&&it){const copy=structuredClone(it);delete S.items[it.id];S.del.push(kI(it.id));touch(kI(it.id));render();
+     toast('Deleted '+copy.name,()=>{S.items[copy.id]=copy;S.del=S.del.filter(k=>k!==kI(copy.id));touch(kI(copy.id),copy);render()})}
+  if(a==='addstore'){const id='s'+uid();S.stores[id]={id,name:'New store',miles:5,mins:15,mode:'drive',dfee:0,tip:0,fees:0,rate:'',mem:'none',mfee:0,trips:52,disc:0,req:false,o:Math.max(0,...stores().map(s=>s.o))+1};touch(kS(id),S.stores[id]);render()}
+  if(a==='delstore'){const s=S.stores[b.dataset.s];if(!s)return;const copy=structuredClone(s);delete S.stores[s.id];S.del.push(kS(s.id));touch(kS(s.id));render();
+     toast('Removed '+copy.name,()=>{S.stores[copy.id]=copy;S.del=S.del.filter(k=>k!==kS(copy.id));touch(kS(copy.id),copy);render()})}
+  if(a==='copylist'){const txt=items().filter(i=>!i.done).map(i=>'- '+i.name+' ('+num(i.qty)+' '+i.unit+')').join('\n');
+     navigator.clipboard?.writeText(txt).then(()=>toast('List copied'),()=>toast('Couldn’t copy here'))}
+  if(a==='cleardone'){const gone=items().filter(i=>i.done);if(!gone.length){toast('Nothing is marked bought');return}
+     const copies=gone.map(i=>structuredClone(i));gone.forEach(i=>{delete S.items[i.id];S.del.push(kI(i.id));touch(kI(i.id))});render();
+     toast('Removed '+gone.length+' bought items',()=>{copies.forEach(c=>{S.items[c.id]=c;S.del=S.del.filter(k=>k!==kI(c.id));touch(kI(c.id),c)});render()})}
+  if(a==='onlyhere'){onlyHere=b.checked;render()}
+  if(a==='finish')finishDialog();
+  if(a==='fresh')freshDialog();
+});
+
+/* ---------- dialogs ---------- */
+function dialog(html,bind){const m=$('#modal');m.innerHTML='<div role="dialog" aria-modal="true">'+html+'</div>';m.hidden=false;
+  m.onclick=e=>{if(e.target===m||e.target.closest('[data-close]'))m.hidden=true};bind?.(m);m.querySelector('input,button')?.focus()}
+function fixDialog(it){
+  const s=shopStore(),p=it.prices?.[s.id]||{};
+  dialog('<h3>'+esc(it.name)+' at '+esc(s.name)+'</h3><div class="grid" style="margin-top:12px"><label>Shelf price per '+esc(it.unit)+'<input id="fp" type="number" inputmode="decimal" step="0.01" min="0" value="'+esc(p.p??'')+'"></label><label>Aisle<input id="fa" value="'+esc(p.a||'')+'" placeholder="e.g. 12"></label><label>Quantity<input id="fq" type="number" inputmode="decimal" step="any" min="0" value="'+esc(it.qty)+'"></label></div><div class="row" style="margin-top:14px"><button class="pri" id="fs">Save</button><button data-close>Cancel</button></div>',
+  m=>{m.querySelector('#fs').onclick=()=>{it.prices=it.prices||{};const pr=it.prices[s.id]||(it.prices[s.id]={});const v=m.querySelector('#fp').value;
+    if(v!==''&&num(v)!==num(pr.p)){pr.p=num(v);pr.d=today()}if(v===''){pr.p=null}pr.a=m.querySelector('#fa').value.trim();it.qty=num(m.querySelector('#fq').value)||it.qty;
+    touch(kI(it.id),it);m.hidden=true;render()}});
+}
+function finishDialog(){
+  const n=items().filter(i=>i.done).length;
+  dialog('<h3>Finish this trip</h3><p>'+n+' items are in the cart.</p><div style="display:grid;gap:8px;margin-top:12px"><button class="pri" id="f1">Remove bought items from the list</button><button id="f2">Keep them, untick everything</button><button data-close class="ghost">Keep shopping</button></div>',
+  m=>{m.querySelector('#f1').onclick=()=>{items().filter(i=>i.done).forEach(i=>{delete S.items[i.id];S.del.push(kI(i.id));touch(kI(i.id))});items().forEach(i=>{if(i.skip){i.skip=false;touch(kI(i.id),i)}});m.hidden=true;render();toast('Trip finished')};
+     m.querySelector('#f2').onclick=()=>{items().forEach(i=>{if(i.done||i.skip){i.done=false;i.skip=false;touch(kI(i.id),i)}});m.hidden=true;render();toast('Everything is back on the list')}});
+}
+function freshDialog(){
+  dialog('<h3>Start with an empty list?</h3><p>This removes every item and store'+(S.sample?' (the sample ones)':'')+'. Your tax and driving settings stay.</p><div class="row" style="margin-top:12px"><button class="pri danger" id="fy" style="color:var(--accink)">Clear it</button><button data-close>Cancel</button></div>',
+  m=>{m.querySelector('#fy').onclick=()=>{for(const id of Object.keys(S.items)){S.del.push(kI(id));delete S.items[id];touch(kI(id))}
+    for(const id of Object.keys(S.stores)){S.del.push(kS(id));delete S.stores[id];touch(kS(id))}
+    S.sample=false;const id='s'+uid();S.stores[id]={id,name:'My store',miles:5,mins:15,mode:'drive',dfee:0,tip:0,fees:0,rate:'',mem:'none',mfee:0,trips:52,disc:0,req:false,o:1};touch(kS(id),S.stores[id]);touch('settings',S.settings);
+    m.hidden=true;tab='list';render()}});
+}
+addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').hidden=true});
+
+render();
+connect();
+}
+</script>
+</body>
+</html>
