@@ -1,6 +1,6 @@
 {
-  "name": "Best Basket",
-  "short_name": "Best Basket",
+  "name": "Bread Basket",
+  "short_name": "Bread Basket",
   "description": "Shopping list that finds the store with the lowest total at checkout.",
   "start_url": "./index.html",
   "display": "standalone",

@@ -1,4 +1,4 @@
-# Best Basket
+# Bread Basket
 
 A phone-first shopping list that compares the stores you pick and shows which one gives the lowest total at checkout.
 
