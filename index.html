@@ -13,11 +13,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+:root{--bg:#ffffff;--ink:#10223a;--soft:#4b5e75;--sky:#4fb3e8;--skyink:#0b2238;--band:#e9f5fc;--line:#d6e3ee;--card:#f6fafd;--acc:#ff7a1a;--accink:#3a1a00;--good:#0f7a43;--warn:#a24b00}
+[hidden]{display:none!important}
+@supports (color:light-dark(red,red)){
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--soft:light-dark(#4b5e75,#9fb3c8);
 --sky:light-dark(#4fb3e8,#1d5f8a);--skyink:light-dark(#0b2238,#f2f8ff);--band:light-dark(#e9f5fc,#102236);
 --line:light-dark(#d6e3ee,#24384f);--card:light-dark(#f6fafd,#11233a);--acc:#ff7a1a;--accink:#3a1a00;
 --good:light-dark(#0f7a43,#5fd39a);--warn:light-dark(#a24b00,#ffb36b)}
+}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
@@ -93,6 +97,7 @@ td input{min-width:70px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:end center;z-index:30}
 .modal>div{background:var(--bg);width:min(560px,100%);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 .good{color:var(--good)}.warn{color:var(--warn)}
+.modal[hidden],.toast[hidden]{display:none}
 @media(prefers-reduced-motion:no-preference){.bar,.prog div{transition:width .3s}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
 </style>
